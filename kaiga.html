@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAIGA — Archival Fine Art for Indian Homes</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#0b0907;--cream:#f6f1e9;--warm:#ede5d8;--warmer:#e4d8c8;
+  --gold:#b5894e;--gold-l:#d4aa6e;--gold-xl:#eeddb8;
+  --rust:#7a3020;--sage:#5e6e60;--muted:#7a6f67;--border:rgba(181,137,78,.22);
+  --ab:#131c30;--ab2:#1e2c4a;--aa:#e04d68;--aa2:#ff7a8a;
+  --white:#fff;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden;cursor:none}
+
+/* CURSOR */
+.cur{position:fixed;width:10px;height:10px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .3s,height .3s,background .3s;mix-blend-mode:multiply}
+.cur-ring{position:fixed;width:38px;height:38px;border:1px solid var(--gold);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .15s ease;opacity:.6}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--cream)}::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px}
+
+/* ━━━ NAV ━━━ */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:1.3rem 3.5rem;background:rgba(246,241,233,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);transition:padding .4s}
+nav.scrolled{padding:.9rem 3.5rem}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.65rem;font-weight:300;letter-spacing:.28em;color:var(--ink);text-decoration:none}
+.logo span{color:var(--gold)}
+.nav-links{display:flex;gap:2.8rem;list-style:none}
+.nav-links a{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;right:0;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .3s}
+.nav-links a:hover{color:var(--gold)}.nav-links a:hover::after{transform:scaleX(1)}
+.nav-right{display:flex;align-items:center;gap:1.2rem}
+.nav-tag{font-size:.65rem;letter-spacing:.08em;color:var(--gold);background:rgba(181,137,78,.1);padding:.3rem .8rem;border:1px solid var(--border)}
+.nav-cta{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;padding:.6rem 1.5rem;border:1px solid var(--gold);color:var(--gold);text-decoration:none;transition:all .3s}
+.nav-cta:hover{background:var(--gold);color:#fff}
+
+/* ━━━ HERO ━━━ */
+.hero{min-height:100vh;display:grid;grid-template-columns:55% 45%;position:relative;padding-top:5.5rem;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 60%,rgba(181,137,78,.07) 0%,transparent 65%);pointer-events:none}
+.hero-l{display:flex;flex-direction:column;justify-content:center;padding:4rem 3rem 4rem 3.5rem;position:relative;z-index:2}
+.eyebrow{font-size:.62rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);margin-bottom:1.4rem;display:flex;align-items:center;gap:.9rem;opacity:0;animation:fadeUp .8s .1s forwards}
+.eyebrow::before{content:'';width:2.2rem;height:1px;background:var(--gold)}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,4.5vw,5rem);font-weight:300;line-height:1.08;margin-bottom:1.6rem;opacity:0;animation:fadeUp .9s .25s forwards}
+.hero-title em{font-style:italic;color:var(--gold)}
+.hero-sub{font-size:.88rem;line-height:1.9;color:var(--muted);max-width:420px;margin-bottom:2rem;opacity:0;animation:fadeUp .9s .4s forwards}
+.pills{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:2.2rem;opacity:0;animation:fadeUp .9s .5s forwards}
+.pill{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;padding:.35rem .85rem;border:1px solid var(--border);color:var(--muted);border-radius:999px}
+.hero-btns{display:flex;gap:1.2rem;align-items:center;opacity:0;animation:fadeUp .9s .65s forwards}
+.btn-ink{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;padding:.88rem 2.2rem;background:var(--ink);color:var(--cream);text-decoration:none;transition:background .3s}
+.btn-ink:hover{background:var(--gold)}
+.btn-link{font-size:.7rem;letter-spacing:.12em;color:var(--gold);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px;transition:color .3s}
+.btn-link:hover{color:var(--rust)}
+.hero-r{position:relative;overflow:hidden;background:var(--ink)}
+.hero-mosaic{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:1fr 1fr;height:100%;gap:2px}
+.hm-cell{position:relative;overflow:hidden}
+.hm-cell img{width:100%;height:100%;object-fit:cover;transition:transform .9s ease,filter .6s;filter:brightness(.82)}
+.hm-cell:hover img{transform:scale(1.07);filter:brightness(1)}
+.hm-cell.big{grid-column:1;grid-row:1/3}
+.hm-label{position:absolute;bottom:.8rem;left:.8rem;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.65);background:rgba(11,9,7,.45);padding:.28rem .6rem;backdrop-filter:blur(6px)}
+.hero-scroll{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;opacity:0;animation:fadeUp 1s 1.2s forwards}
+.hero-scroll span{font-size:.58rem;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
+.scroll-line{width:1px;height:3rem;background:linear-gradient(var(--gold),transparent);animation:scrollAnim 2s infinite}
+@keyframes scrollAnim{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ━━━ PROOF BAR ━━━ */
+.proof{background:var(--ink);display:flex;overflow:hidden}
+.proof-item{flex:1;padding:1.6rem 1.5rem;border-right:1px solid rgba(246,241,233,.08);text-align:center;transition:background .3s}
+.proof-item:hover{background:rgba(181,137,78,.08)}.proof-item:last-child{border:none}
+.pnum{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;color:var(--gold-l);line-height:1;margin-bottom:.25rem}
+.plbl{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(246,241,233,.38)}
+
+/* ━━━ SECTIONS SHARED ━━━ */
+section{padding:6rem 3.5rem}
+.sh{text-align:center;margin-bottom:3.5rem}
+.sh .ey{font-size:.62rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:.7rem}
+.sh h2{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,3.5vw,3.2rem);font-weight:300;line-height:1.15}
+.sh h2 em{font-style:italic;color:var(--gold)}
+.sh p{font-size:.85rem;color:var(--muted);margin-top:.8rem;line-height:1.8;max-width:520px;margin-inline:auto}
+
+/* ━━━ COLLECTIONS ━━━ */
+.coll-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.coll-card{position:relative;overflow:hidden;cursor:pointer;aspect-ratio:3/4;background:var(--warm)}
+.coll-card img{width:100%;height:100%;object-fit:cover;transition:transform .9s ease,filter .5s;filter:brightness(.72) saturate(1.05)}
+.coll-card:hover img{transform:scale(1.07);filter:brightness(.88)}
+.coll-info{position:absolute;bottom:0;left:0;right:0;padding:2.2rem 1.6rem;background:linear-gradient(transparent,rgba(11,9,7,.88))}
+.ctag{font-size:.58rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold-l);margin-bottom:.35rem}
+.cname{font-family:'Cormorant Garamond',serif;font-size:1.55rem;font-weight:300;color:#fff;line-height:1.2;margin-bottom:.3rem}
+.cdesc{font-size:.73rem;color:rgba(255,255,255,.55);line-height:1.5}
+.cprice{font-size:.7rem;color:var(--gold-l);margin-top:.5rem}
+.coll-card .hover-btn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);opacity:0;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;padding:.7rem 1.6rem;background:rgba(246,241,233,.95);color:var(--ink);text-decoration:none;transition:all .35s;white-space:nowrap}
+.coll-card:hover .hover-btn{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* ━━━ ANIME SECTION ━━━ */
+.anime-sec{background:var(--ab);padding:6rem 3.5rem;position:relative;overflow:hidden}
+.anime-sec::before{content:'ANIME';font-family:'Cormorant Garamond',serif;font-size:18rem;font-weight:300;color:rgba(255,255,255,.025);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap}
+.anime-sec .sh .ey{color:var(--aa)}
+.anime-sec .sh h2{color:#fff}
+.anime-sec .sh h2 em{color:var(--aa)}
+.anime-sec .sh p{color:rgba(255,255,255,.38)}
+.anime-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;grid-template-rows:280px 280px;gap:10px;max-width:1200px;margin:0 auto 2.5rem}
+.ac{position:relative;overflow:hidden;cursor:pointer;border:1px solid rgba(255,255,255,.06);transition:border-color .3s,transform .4s}
+.ac:hover{border-color:var(--aa);transform:translateY(-3px)}
+.ac.tall{grid-row:1/3}
+.ac img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.15) brightness(.8);transition:filter .5s,transform .7s}
+.ac:hover img{filter:saturate(1.4) brightness(.95);transform:scale(1.04)}
+.ac-ov{position:absolute;inset:0;background:linear-gradient(160deg,transparent 40%,rgba(19,28,48,.92));display:flex;flex-direction:column;justify-content:flex-end;padding:1.2rem}
+.aseries{font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--aa);margin-bottom:.25rem}
+.atitle{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:300;color:#fff;line-height:1.25;margin-bottom:.2rem}
+.aprice{font-size:.68rem;color:rgba(255,255,255,.42)}
+.abadge{position:absolute;top:.8rem;right:.8rem;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;background:var(--aa);color:#fff;padding:.25rem .6rem}
+.anime-cta-row{text-align:center}
+.btn-anime{display:inline-flex;align-items:center;gap:.6rem;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;padding:.85rem 2.5rem;border:1px solid var(--aa);color:var(--aa);text-decoration:none;transition:all .3s}
+.btn-anime:hover{background:var(--aa);color:#fff}
+.anime-note{font-size:.62rem;color:rgba(255,255,255,.22);margin-top:.9rem;letter-spacing:.05em}
+
+/* ━━━ ROOM VISUALIZER ━━━ */
+.visualizer{background:var(--warm);padding:6rem 3.5rem}
+.viz-wrap{display:grid;grid-template-columns:1fr 380px;gap:3rem;align-items:start;max-width:1280px;margin:0 auto}
+.viz-stage{position:relative;background:#1a1612;aspect-ratio:16/10;overflow:hidden;border:1px solid var(--border)}
+/* room backgrounds drawn in CSS */
+.room-bg{position:absolute;inset:0;transition:opacity .4s}
+.room-bg.r1{background:linear-gradient(180deg,#d4c4b0 0%,#c4b49a 45%,#8a7055 45%,#6e5840 100%)}
+.room-bg.r2{background:linear-gradient(180deg,#e8e0d4 0%,#d8cfbf 48%,#4a3f35 48%,#3a2f25 100%)}
+.room-bg.r3{background:linear-gradient(180deg,#1a2530 0%,#243040 50%,#0e1620 50%,#080e18 100%)}
+.room-bg.r4{background:linear-gradient(180deg,#f0e8d8 0%,#e0d4b8 46%,#c8b090 46%,#b09070 100%)}
+/* wall decoration lines */
+.room-wall-detail{position:absolute;top:0;left:0;right:0;height:48%;pointer-events:none}
+/* floor */
+.floor-detail{position:absolute;bottom:0;left:0;right:0;height:52%}
+/* sofa silhouette */
+.sofa{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:75%;pointer-events:none}
+/* ART FRAME on wall */
+.art-frame-wrap{position:absolute;top:8%;left:50%;transform:translateX(-50%);transition:all .6s cubic-bezier(.22,1,.36,1);cursor:pointer}
+.art-frame-outer{padding:8px;background:var(--frame-col,#4a3f35);box-shadow:0 8px 40px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.08)}
+.art-frame-mat{padding:12px;background:var(--mat-col,#f0ede8)}
+.art-frame-img{display:block;object-fit:cover;transition:all .4s}
+/* size handles */
+.size-handle{position:absolute;width:10px;height:10px;background:rgba(181,137,78,.8);border-radius:50%;cursor:nwse-resize}
+/* controls panel */
+.viz-panel{display:flex;flex-direction:column;gap:1.6rem}
+.vp-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:300;line-height:1.2;margin-bottom:.2rem}
+.vp-sub{font-size:.78rem;color:var(--muted);line-height:1.7}
+.ctrl-group{border-top:1px solid var(--border);padding-top:1.2rem}
+.ctrl-label{font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:.8rem}
+/* room picker */
+.room-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.rt{position:relative;cursor:pointer;border:2px solid transparent;aspect-ratio:4/3;overflow:hidden;transition:border-color .3s}
+.rt.active{border-color:var(--gold)}
+.rt img{width:100%;height:100%;object-fit:cover;filter:brightness(.8)}
+.rt span{position:absolute;bottom:.25rem;left:0;right:0;text-align:center;font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+/* art picker */
+.art-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.at{cursor:pointer;border:2px solid transparent;aspect-ratio:3/4;overflow:hidden;transition:border-color .3s}
+.at.active{border-color:var(--gold)}
+.at img{width:100%;height:100%;object-fit:cover}
+/* size picker */
+.size-btns{display:flex;gap:.5rem;flex-wrap:wrap}
+.sz{font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;padding:.45rem .9rem;border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all .3s;background:transparent}
+.sz.active{border-color:var(--gold);color:var(--gold)}
+/* frame picker */
+.frame-opts{display:flex;gap:.6rem}
+.fo{width:2rem;height:2rem;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:border-color .3s}
+.fo.active{border-color:var(--gold)}
+/* mat picker */
+.mat-opts{display:flex;gap:.6rem}
+.mo{width:2rem;height:2rem;border-radius:50%;cursor:pointer;border:3px solid var(--border);transition:border-color .3s}
+.mo.active{border-color:var(--gold)}
+.price-display{background:var(--ink);padding:1.2rem;display:flex;justify-content:space-between;align-items:center}
+.pd-label{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(246,241,233,.4)}
+.pd-price{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;color:var(--gold-l)}
+.btn-order{width:100%;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;padding:.88rem;background:var(--gold);color:#fff;border:none;cursor:pointer;transition:background .3s}
+.btn-order:hover{background:var(--rust)}
+
+/* ━━━ WHY ARCHIVAL ━━━ */
+.why{background:var(--ink);padding:6rem 3.5rem}
+.why .sh h2,.why .sh .ey{color:var(--cream)}
+.why .sh .ey{color:var(--gold)}
+.why .sh h2 em{color:var(--gold)}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;max-width:1200px;margin:0 auto}
+.compare{border:1px solid rgba(246,241,233,.1)}
+.cmp-head{display:grid;grid-template-columns:1fr 1px 1fr}
+.ch{background:rgba(246,241,233,.05);padding:.8rem 1.2rem;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(246,241,233,.35)}
+.ch.gold{color:var(--gold-l)}
+.cmp-row{display:grid;grid-template-columns:1fr 1px 1fr;border-top:1px solid rgba(246,241,233,.07)}
+.cc{padding:.9rem 1.2rem;font-size:.78rem;line-height:1.5}
+.cc.bad{color:rgba(246,241,233,.3)}
+.cc.good{color:var(--gold-xl)}
+.cdiv{background:rgba(246,241,233,.08)}
+.why-content{}
+.wt{font-family:'Cormorant Garamond',serif;font-size:2.6rem;font-weight:300;color:var(--cream);line-height:1.2;margin-bottom:1.2rem}
+.wt em{font-style:italic;color:var(--gold)}
+.wb{font-size:.83rem;line-height:1.95;color:rgba(246,241,233,.45);margin-bottom:1.5rem}
+.wpts{list-style:none;display:flex;flex-direction:column;gap:.75rem}
+.wpts li{display:flex;gap:.8rem;font-size:.8rem;color:rgba(246,241,233,.5);align-items:flex-start}
+.wpts li::before{content:'—';color:var(--gold);flex-shrink:0}
+
+/* ━━━ PROCESS ━━━ */
+.process{padding:6rem 3.5rem}
+.proc-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;max-width:1100px;margin:0 auto;position:relative}
+.proc-steps::before{content:'';position:absolute;top:2.2rem;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.35}
+.step{text-align:center}
+.sn{font-family:'Cormorant Garamond',serif;font-size:3.5rem;font-weight:300;color:rgba(181,137,78,.18);line-height:1;margin-bottom:.5rem}
+.sico{width:3.2rem;height:3.2rem;border:1px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .9rem;font-size:1.1rem;background:rgba(181,137,78,.06);transition:background .3s}
+.step:hover .sico{background:rgba(181,137,78,.15)}
+.stitle{font-family:'Cormorant Garamond',serif;font-size:1.1rem;margin-bottom:.4rem}
+.sdesc{font-size:.73rem;color:var(--muted);line-height:1.65}
+
+/* ━━━ ARTISTS ━━━ */
+.artists{background:var(--warmer);padding:6rem 3.5rem}
+.art-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;max-width:1100px;margin:0 auto}
+.artist-card{background:var(--cream);border:1px solid var(--border);overflow:hidden;transition:transform .3s,box-shadow .3s}
+.artist-card:hover{transform:translateY(-4px);box-shadow:0 16px 48px rgba(11,9,7,.12)}
+.artist-img{aspect-ratio:1;overflow:hidden}
+.artist-img img{width:100%;height:100%;object-fit:cover;filter:saturate(.9);transition:transform .7s,filter .4s}
+.artist-card:hover .artist-img img{transform:scale(1.05);filter:saturate(1.1)}
+.artist-info{padding:1.2rem}
+.aname{font-family:'Cormorant Garamond',serif;font-size:1.2rem;margin-bottom:.2rem}
+.aspec{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+.abio{font-size:.75rem;color:var(--muted);line-height:1.6}
+.apays{display:flex;align-items:center;gap:.5rem;margin-top:.8rem;font-size:.62rem;color:var(--sage)}
+.apays::before{content:'✓';color:var(--sage);font-weight:500}
+
+/* ━━━ TESTIMONIALS ━━━ */
+.testi{background:var(--ink);padding:6rem 3.5rem}
+.testi .sh h2{color:var(--cream)}
+.testi .sh h2 em{color:var(--gold)}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;max-width:1200px;margin:0 auto}
+.tc{border:1px solid rgba(246,241,233,.08);padding:2rem;transition:border-color .3s}
+.tc:hover{border-color:rgba(181,137,78,.35)}
+.tstars{color:var(--gold);font-size:.68rem;letter-spacing:.1em;margin-bottom:.8rem}
+.tq{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-style:italic;font-weight:300;color:var(--cream);line-height:1.75;margin-bottom:1.2rem}
+.tauth{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.tloc{font-size:.62rem;color:rgba(246,241,233,.28);margin-top:.2rem}
+.ttype{display:inline-block;margin-top:.6rem;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;padding:.2rem .55rem;border:1px solid rgba(232,85,109,.3);color:var(--aa)}
+
+/* ━━━ FAQ ━━━ */
+.faq{padding:6rem 3.5rem;max-width:820px;margin:0 auto}
+.faq-item{border-bottom:1px solid var(--border)}
+.faq-q{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 0;cursor:pointer;font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:400;transition:color .3s}
+.faq-q:hover{color:var(--gold)}
+.faq-icon{width:1.5rem;height:1.5rem;border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--gold);flex-shrink:0;transition:transform .3s}
+.faq-item.open .faq-icon{transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s}
+.faq-item.open .faq-a{max-height:200px;padding-bottom:1.2rem}
+.faq-a p{font-size:.82rem;line-height:1.85;color:var(--muted)}
+
+/* ━━━ WA CTA ━━━ */
+.wa{padding:5.5rem 3.5rem;text-align:center;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--cream),var(--warm))}
+.wa::before{content:'कैगा';font-family:'Noto Serif',serif;font-size:14rem;font-weight:300;color:rgba(181,137,78,.05);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap}
+.wa h2{font-family:'Cormorant Garamond',serif;font-size:2.8rem;font-weight:300;margin-bottom:.7rem}
+.wa p{font-size:.85rem;color:var(--muted);margin-bottom:2rem}
+.btn-wa{display:inline-flex;align-items:center;gap:.7rem;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;padding:.9rem 2.4rem;background:#25D366;color:#fff;text-decoration:none;transition:opacity .3s}
+.btn-wa:hover{opacity:.85}
+.wa-note{font-size:.65rem;color:var(--muted);margin-top:.8rem}
+
+/* ━━━ FOOTER ━━━ */
+footer{background:var(--ink);padding:4rem 3.5rem 0}
+.foot-top{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+.fl .logo{display:block;margin-bottom:.9rem}
+.fl p{font-size:.75rem;line-height:1.75;color:rgba(246,241,233,.3);max-width:260px;margin-bottom:1.2rem}
+.social{display:flex;gap:.8rem}
+.soc{width:2rem;height:2rem;border:1px solid rgba(246,241,233,.12);display:flex;align-items:center;justify-content:center;color:rgba(246,241,233,.35);font-size:.65rem;text-decoration:none;transition:all .3s}
+.soc:hover{border-color:var(--gold);color:var(--gold)}
+.fcol h4{font-size:.62rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem}
+.fcol ul{list-style:none;display:flex;flex-direction:column;gap:.6rem}
+.fcol a{font-size:.76rem;color:rgba(246,241,233,.32);text-decoration:none;transition:color .3s}
+.fcol a:hover{color:var(--cream)}
+.foot-bottom{border-top:1px solid rgba(246,241,233,.07);padding:1.2rem 0;display:flex;justify-content:space-between;align-items:center;font-size:.62rem;color:rgba(246,241,233,.18);letter-spacing:.04em}
+
+/* ━━━ ANIMATIONS ━━━ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform .8s ease}
+.reveal.visible{opacity:1;transform:none}
+
+/* ━━━ MOBILE ━━━ */
+@media(max-width:960px){
+  nav{padding:1rem 1.5rem}.nav-links{display:none}
+  .hero{grid-template-columns:1fr}.hero-r{height:55vw}
+  .proof{flex-wrap:wrap}.proof-item{flex:50%}
+  .coll-grid,.anime-grid{grid-template-columns:1fr 1fr}
+  .ac.tall{grid-row:auto}
+  .viz-wrap{grid-template-columns:1fr}
+  .why-grid,.art-grid,.tgrid{grid-template-columns:1fr}
+  .proc-steps{grid-template-columns:1fr 1fr}
+  .foot-top{grid-template-columns:1fr 1fr}
+  section{padding:4rem 1.5rem}
+}
+</style>
+</head>
+<body>
+
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="curRing"></div>
+
+<!-- ━━━ NAV ━━━ -->
+<nav id="nav">
+  <a href="#" class="logo">KAI<span>GA</span></a>
+  <ul class="nav-links">
+    <li><a href="#collections">Collections</a></li>
+    <li><a href="#anime">Anime Fine Art</a></li>
+    <li><a href="#visualizer">Room Visualizer</a></li>
+    <li><a href="#why">Why Archival</a></li>
+    <li><a href="#artists">Artists</a></li>
+  </ul>
+  <div class="nav-right">
+    <span class="nav-tag">✦ Chennai, India</span>
+    <a href="#wa" class="nav-cta">Get Quote</a>
+  </div>
+</nav>
+
+<!-- ━━━ HERO ━━━ -->
+<section class="hero">
+  <div class="hero-l">
+    <div class="eyebrow">Museum-Grade Archival Fine Art · India</div>
+    <h1 class="hero-title">
+      Art that outlives<br>
+      the <em>moment</em> it<br>
+      was made in.
+    </h1>
+    <p class="hero-sub">Pigment-based giclee prints on acid-free fine art paper, framed with museum glass. Built for Indian homes. Made to last a hundred years.</p>
+    <div class="pills">
+      <span class="pill">Pigment Inks</span>
+      <span class="pill">Acid-Free Paper</span>
+      <span class="pill">UV Framing</span>
+      <span class="pill">Artist Paid</span>
+      <span class="pill">Anime Collection</span>
+      <span class="pill">COA Included</span>
+    </div>
+    <div class="hero-btns">
+      <a href="#collections" class="btn-ink">Explore Collections</a>
+      <a href="#visualizer" class="btn-link">Try Room Visualizer →</a>
+    </div>
+  </div>
+  <div class="hero-r">
+    <div class="hero-mosaic">
+      <div class="hm-cell big">
+        <img src="https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=700&q=85" alt="Fine art print Indian home"/>
+        <span class="hm-label">Signature Collection</span>
+      </div>
+      <div class="hm-cell">
+        <img src="https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=500&q=80" alt="Archival print framed"/>
+        <span class="hm-label">Archival Edition</span>
+      </div>
+      <div class="hm-cell">
+        <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=500&q=80" alt="Collector frame"/>
+        <span class="hm-label">Anime Fine Art</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ━━━ PROOF ━━━ -->
+<div class="proof">
+  <div class="proof-item"><div class="pnum">100+</div><div class="plbl">Year longevity</div></div>
+  <div class="proof-item"><div class="pnum">12</div><div class="plbl">Pigment channels</div></div>
+  <div class="proof-item"><div class="pnum">100%</div><div class="plbl">Acid-free materials</div></div>
+  <div class="proof-item"><div class="pnum">COA</div><div class="plbl">Certificate included</div></div>
+  <div class="proof-item"><div class="pnum">UV</div><div class="plbl">Museum glass framing</div></div>
+  <div class="proof-item"><div class="pnum">₹0</div><div class="plbl">Compromise on quality</div></div>
+</div>
+
+<!-- ━━━ COLLECTIONS ━━━ -->
+<section id="collections" class="reveal">
+  <div class="sh">
+    <div class="ey">Our Collections</div>
+    <h2>Three lines. <em>One standard.</em></h2>
+    <p>Every piece we produce is built around archival longevity — not convenience, not speed, not cost-cutting.</p>
+  </div>
+  <div class="coll-grid">
+    <div class="coll-card">
+      <img src="https://images.unsplash.com/photo-1549490349-8643362247b5?w=700&q=85" alt="Signature Collection"/>
+      <div class="coll-info">
+        <div class="ctag">Limited Edition · COA</div>
+        <div class="cname">Signature Collection</div>
+        <div class="cdesc">Commissioned artworks by paid Indian artists. Each piece is a numbered limited edition with a certificate of authenticity.</div>
+        <div class="cprice">From ₹4,500 — A3 to A0</div>
+      </div>
+      <a href="#" class="hover-btn">Explore →</a>
+    </div>
+    <div class="coll-card">
+      <img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?w=700&q=85" alt="Family Archival Editions"/>
+      <div class="coll-info">
+        <div class="ctag">Personal · Heirloom</div>
+        <div class="cname">Archival Family Editions</div>
+        <div class="cdesc">Wedding portraits, family memories, and devotional art — restored and printed on museum-grade media for generations.</div>
+        <div class="cprice">From ₹3,200 — Custom sizes</div>
+      </div>
+      <a href="#" class="hover-btn">Explore →</a>
+    </div>
+    <div class="coll-card">
+      <img src="https://images.unsplash.com/photo-1536924940846-227afb31e2a5?w=700&q=85" alt="Collector Frames"/>
+      <div class="coll-info">
+        <div class="ctag">Premium · Museum Glass</div>
+        <div class="cname">Collector Frames</div>
+        <div class="cdesc">Museum-grade framing with UV-protective glass or acrylic, archival mount board, and acid-free backing. The frame your art deserves.</div>
+        <div class="cprice">From ₹2,800 — All sizes</div>
+      </div>
+      <a href="#" class="hover-btn">Explore →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━ ANIME SECTION ━━━ -->
+<section class="anime-sec" id="anime">
+  <div class="sh reveal">
+    <div class="ey">New — Anime Fine Art</div>
+    <h2>Your favourite worlds,<br><em>museum-grade.</em></h2>
+    <p>No more low-res laminated posters. Archival giclee on cotton rag fine art paper — anime prints worthy of a gallery wall.</p>
+  </div>
+  <div class="anime-grid reveal">
+    <div class="ac tall">
+      <img src="https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600&q=85" alt="Anime art"/>
+      <div class="abadge">New Arrival</div>
+      <div class="ac-ov">
+        <div class="aseries">Original Artwork · Limited to 50</div>
+        <div class="atitle">Solitude at the Golden Hour</div>
+        <div class="aprice">From ₹3,800 · A3 / A2 / A1 / A0</div>
+      </div>
+    </div>
+    <div class="ac">
+      <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=500&q=80" alt="Anime ink art"/>
+      <div class="ac-ov">
+        <div class="aseries">Ink Series</div>
+        <div class="atitle">The Weight of Silence</div>
+        <div class="aprice">From ₹2,900</div>
+      </div>
+    </div>
+    <div class="ac">
+      <img src="https://images.unsplash.com/photo-1563804447971-6e113ab80713?w=500&q=80" alt="Anime night city"/>
+      <div class="ac-ov">
+        <div class="aseries">Night Series</div>
+        <div class="atitle">City After Rain</div>
+        <div class="aprice">From ₹3,200</div>
+      </div>
+    </div>
+    <div class="ac">
+      <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=500&q=80" alt="Neon series"/>
+      <div class="ac-ov">
+        <div class="aseries">Neon Series</div>
+        <div class="atitle">Frequencies Unknown</div>
+        <div class="aprice">From ₹3,500</div>
+      </div>
+    </div>
+    <div class="ac">
+      <img src="https://images.unsplash.com/photo-1614850715649-1d0106293bd1?w=500&q=80" alt="Atmospheric art"/>
+      <div class="abadge" style="background:var(--ab2);border:1px solid var(--aa)">Bestseller</div>
+      <div class="ac-ov">
+        <div class="aseries">Atmosphere Series</div>
+        <div class="atitle">Between Two Worlds</div>
+        <div class="aprice">From ₹4,100</div>
+      </div>
+    </div>
+  </div>
+  <div class="anime-cta-row reveal">
+    <a href="#" class="btn-anime">View All Anime Prints →</a>
+    <p class="anime-note">All anime prints use licensed original artwork · Archival pigment inks · Cotton rag paper · Framing available</p>
+  </div>
+</section>
+
+<!-- ━━━ ROOM VISUALIZER ━━━ -->
+<section class="visualizer" id="visualizer">
+  <div class="sh reveal">
+    <div class="ey">Room Visualizer</div>
+    <h2>See it in your <em>space</em></h2>
+    <p>Pick a room style, choose artwork, select size and framing — see exactly how it will look before you order.</p>
+  </div>
+  <div class="viz-wrap reveal">
+    <div class="viz-stage" id="vizStage">
+      <!-- Room background -->
+      <div class="room-bg r1" id="roomBg" style="opacity:1"></div>
+      <!-- SVG room scene -->
+      <svg id="roomSvg" style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+        <!-- Floor -->
+        <defs>
+          <linearGradient id="floorG" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#7a6040" stop-opacity=".9"/>
+            <stop offset="100%" stop-color="#4a3828" stop-opacity="1"/>
+          </linearGradient>
+          <linearGradient id="wallG" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#c4b49a" stop-opacity=".0"/>
+            <stop offset="100%" stop-color="#d4c4b0" stop-opacity=".0"/>
+          </linearGradient>
+          <filter id="shadow">
+            <feDropShadow dx="0" dy="4" stdDeviation="8" flood-opacity=".5"/>
+          </filter>
+        </defs>
+        <!-- Wall panel lines -->
+        <line x1="80" y1="10" x2="80" y2="250" stroke="rgba(0,0,0,.1)" stroke-width="1"/>
+        <line x1="720" y1="10" x2="720" y2="250" stroke="rgba(0,0,0,.1)" stroke-width="1"/>
+        <line x1="0" y1="240" x2="800" y2="240" stroke="rgba(0,0,0,.12)" stroke-width="1.5"/>
+        <!-- Baseboard -->
+        <rect x="0" y="485" width="800" height="15" fill="rgba(0,0,0,.15)"/>
+        <!-- Skirting -->
+        <rect x="0" y="248" width="800" height="6" fill="rgba(0,0,0,.1)"/>
+        <!-- Sofa body -->
+        <ellipse cx="400" cy="480" rx="220" ry="30" fill="rgba(0,0,0,.25)"/>
+        <rect x="200" y="370" width="400" height="100" rx="8" fill="#5a4535" opacity=".9"/>
+        <rect x="195" y="355" width="410" height="30" rx="6" fill="#6a5545"/>
+        <!-- Sofa cushions -->
+        <rect x="215" y="358" width="120" height="28" rx="5" fill="#7a6555"/>
+        <rect x="345" y="358" width="120" height="28" rx="5" fill="#7a6555"/>
+        <rect x="475" y="358" width="120" height="28" rx="5" fill="#7a6555"/>
+        <!-- Sofa arms -->
+        <rect x="190" y="350" width="30" height="90" rx="5" fill="#6a5545"/>
+        <rect x="580" y="350" width="30" height="90" rx="5" fill="#6a5545"/>
+        <!-- Side table -->
+        <rect x="620" y="400" width="70" height="8" rx="2" fill="#4a3820"/>
+        <rect x="635" y="408" width="6" height="60" fill="#4a3820"/>
+        <rect x="659" y="408" width="6" height="60" fill="#4a3820"/>
+        <!-- Plant on table -->
+        <circle cx="655" cy="395" r="15" fill="#3d5a3d" opacity=".8"/>
+        <circle cx="645" cy="405" r="10" fill="#2d4a2d" opacity=".8"/>
+        <rect x="649" y="408" width="12" height="12" rx="2" fill="#7a5a3a"/>
+        <!-- Floor rug -->
+        <ellipse cx="400" cy="468" rx="180" ry="22" fill="rgba(120,90,60,.35)" stroke="rgba(181,137,78,.2)" stroke-width="2"/>
+        <!-- Light fixture -->
+        <line x1="400" y1="0" x2="400" y2="30" stroke="rgba(0,0,0,.2)" stroke-width="2"/>
+        <ellipse cx="400" cy="35" rx="35" ry="12" fill="rgba(220,190,130,.9)" stroke="rgba(181,137,78,.5)" stroke-width="1"/>
+        <!-- Wall sconce left -->
+        <rect x="85" y="180" width="20" height="30" rx="3" fill="rgba(181,137,78,.6)"/>
+        <ellipse cx="95" cy="180" rx="10" ry="5" fill="rgba(220,190,130,.7)"/>
+      </svg>
+      <!-- THE ART FRAME - positioned absolutely, draggable -->
+      <div class="art-frame-wrap" id="artFrame" style="--frame-col:#2c2218;--mat-col:#f0ede8;width:200px;top:12%">
+        <div class="art-frame-outer" id="frameOuter">
+          <div class="art-frame-mat" id="frameMat">
+            <img id="frameImg" src="https://images.unsplash.com/photo-1549490349-8643362247b5?w=400&q=85" alt="Selected art" style="width:160px;height:120px;display:block;object-fit:cover"/>
+          </div>
+        </div>
+      </div>
+      <!-- Room light overlay -->
+      <div id="roomOverlay" style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,220,120,.12) 0%,transparent 60%);pointer-events:none"></div>
+    </div>
+
+    <!-- PANEL -->
+    <div class="viz-panel">
+      <div>
+        <div class="vp-title">Design Your<br>Perfect Display</div>
+        <div class="vp-sub">Customise every detail — room, artwork, size, frame, and mat — and see the result live.</div>
+      </div>
+
+      <!-- Room style -->
+      <div class="ctrl-group">
+        <div class="ctrl-label">Room Style</div>
+        <div class="room-thumbs" id="roomPicker">
+          <div class="rt active" data-room="0" onclick="setRoom(0)">
+            <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=200&q=70" alt="Warm"/>
+            <span>Warm</span>
+          </div>
+          <div class="rt" data-room="1" onclick="setRoom(1)">
+            <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=200&q=70" alt="Nordic"/>
+            <span>Nordic</span>
+          </div>
+          <div class="rt" data-room="2" onclick="setRoom(2)">
+            <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=200&q=70" alt="Dark"/>
+            <span>Dark</span>
+          </div>
+          <div class="rt" data-room="3" onclick="setRoom(3)">
+            <img src="https://images.unsplash.com/photo-1567225557594-88d73e55f2cb?w=200&q=70" alt="Boho"/>
+            <span>Boho</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Art picker -->
+      <div class="ctrl-group">
+        <div class="ctrl-label">Choose Artwork</div>
+        <div class="art-thumbs" id="artPicker">
+          <div class="at active" onclick="setArt(0,this)">
+            <img src="https://images.unsplash.com/photo-1549490349-8643362247b5?w=200&q=70" alt="art1"/>
+          </div>
+          <div class="at" onclick="setArt(1,this)">
+            <img src="https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=200&q=70" alt="art2"/>
+          </div>
+          <div class="at" onclick="setArt(2,this)">
+            <img src="https://images.unsplash.com/photo-1563804447971-6e113ab80713?w=200&q=70" alt="art3"/>
+          </div>
+          <div class="at" onclick="setArt(3,this)">
+            <img src="https://images.unsplash.com/photo-1614850715649-1d0106293bd1?w=200&q=70" alt="art4"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Size -->
+      <div class="ctrl-group">
+        <div class="ctrl-label">Print Size</div>
+        <div class="size-btns" id="sizePicker">
+          <button class="sz" onclick="setSize('A4',120,85,2200,this)">A4</button>
+          <button class="sz active" onclick="setSize('A3',160,120,3200,this)">A3</button>
+          <button class="sz" onclick="setSize('A2',210,155,4800,this)">A2</button>
+          <button class="sz" onclick="setSize('A1',260,190,6500,this)">A1</button>
+          <button class="sz" onclick="setSize('A0',320,240,9800,this)">A0</button>
+        </div>
+      </div>
+
+      <!-- Frame colour -->
+      <div class="ctrl-group">
+        <div class="ctrl-label">Frame Finish</div>
+        <div class="frame-opts" id="framePicker">
+          <div class="fo active" style="background:#2c2218" title="Ebony" onclick="setFrame('#2c2218','Ebony',800,this)"></div>
+          <div class="fo" style="background:#5a4535" title="Walnut" onclick="setFrame('#5a4535','Walnut',700,this)"></div>
+          <div class="fo" style="background:#c8a87a" title="Oak" onclick="setFrame('#c8a87a','Oak',600,this)"></div>
+          <div class="fo" style="background:#e8e0d4" title="White" onclick="setFrame('#e8e0d4','White',600,this)"></div>
+          <div class="fo" style="background:#b8945a" title="Gold" onclick="setFrame('#b8945a','Gold Leaf',1200,this)"></div>
+          <div class="fo" style="background:linear-gradient(135deg,#888,#444)" title="Gunmetal" onclick="setFrame('#555','Gunmetal',900,this)"></div>
+        </div>
+      </div>
+
+      <!-- Mat colour -->
+      <div class="ctrl-group">
+        <div class="ctrl-label">Mat Board</div>
+        <div class="mat-opts" id="matPicker">
+          <div class="mo active" style="background:#f0ede8" title="Ivory" onclick="setMat('#f0ede8',this)"></div>
+          <div class="mo" style="background:#ffffff" title="White" onclick="setMat('#ffffff',this)"></div>
+          <div class="mo" style="background:#1a1612" title="Charcoal" onclick="setMat('#1a1612',this)"></div>
+          <div class="mo" style="background:#d4b896" title="Linen" onclick="setMat('#d4b896',this)"></div>
+        </div>
+      </div>
+
+      <!-- Price + order -->
+      <div class="price-display" id="priceDisplay">
+        <div>
+          <div class="pd-label">Estimated Price</div>
+          <div style="font-size:.6rem;color:rgba(246,241,233,.2);margin-top:.15rem">Includes print + frame + UV glass</div>
+        </div>
+        <div class="pd-price" id="priceEl">₹4,000</div>
+      </div>
+      <button class="btn-order" onclick="window.location='#wa'">Order This Configuration →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━ WHY ARCHIVAL ━━━ -->
+<section class="why" id="why">
+  <div class="sh reveal">
+    <div class="ey">Why Archival Matters</div>
+    <h2>Not a poster.<br>A <em>legacy piece.</em></h2>
+    <p style="color:rgba(246,241,233,.38)">Most art on Indian walls fades, yellows, and peels within years. We built KAIGA around one belief: art worth hanging is art worth preserving.</p>
+  </div>
+  <div class="why-grid reveal">
+    <div class="compare">
+      <div class="cmp-head">
+        <div class="ch">Standard Photo Print</div>
+        <div class="cdiv"></div>
+        <div class="ch gold">KAIGA Archival Print</div>
+      </div>
+      <div class="cmp-row"><div class="cc bad">Dye inks fade in 5–15 years</div><div class="cdiv"></div><div class="cc good">Pigment inks: 100+ year rated</div></div>
+      <div class="cmp-row"><div class="cc bad">Acidic paper yellows fast</div><div class="cdiv"></div><div class="cc good">100% acid-free fine art paper</div></div>
+      <div class="cmp-row"><div class="cc bad">UV light bleaches in months</div><div class="cdiv"></div><div class="cc good">UV-protective museum glass</div></div>
+      <div class="cmp-row"><div class="cc bad">Generic frame off-gasses acids</div><div class="cdiv"></div><div class="cc good">Archival mount & backing</div></div>
+      <div class="cmp-row"><div class="cc bad">Colour shifts with temperature</div><div class="cdiv"></div><div class="cc good">Stable under normal home conditions</div></div>
+      <div class="cmp-row"><div class="cc bad">No provenance or certificate</div><div class="cdiv"></div><div class="cc good">Certificate of Authenticity</div></div>
+      <div class="cmp-row"><div class="cc bad">Looks cheap in 3 years</div><div class="cdiv"></div><div class="cc good">Heirloom quality across generations</div></div>
+    </div>
+    <div class="why-content">
+      <div class="wt">The standard is<br><em>museum conservation.</em></div>
+      <p class="wb">Every material choice we make — ink type, paper grade, frame construction, glass specification — is evaluated against the same standards used by international museums and private conservation labs. This isn't marketing language. It's testable, certifiable, and verifiable.</p>
+      <ul class="wpts">
+        <li>Hahnemühle or equivalent cotton rag fine art paper stocks</li>
+        <li>12-channel archival pigment ink systems — not dye ink</li>
+        <li>UV-filtering museum glass or optical acrylic</li>
+        <li>Acid-free mat board and archival foam backing</li>
+        <li>Longevity depends on display conditions — we explain exactly how to care for each piece</li>
+        <li>Ideal for housewarming gifts, anniversary portraits, devotional art, and collector prints</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━ PROCESS ━━━ -->
+<section class="process reveal">
+  <div class="sh">
+    <div class="ey">How It Works</div>
+    <h2>From idea to <em>heirloom</em></h2>
+  </div>
+  <div class="proc-steps">
+    <div class="step">
+      <div class="sn">01</div>
+      <div class="sico">✦</div>
+      <div class="stitle">Choose or Commission</div>
+      <div class="sdesc">Browse curated collections or commission a custom artwork through our verified Indian artist network.</div>
+    </div>
+    <div class="step">
+      <div class="sn">02</div>
+      <div class="sico">◈</div>
+      <div class="stitle">Configure in Visualizer</div>
+      <div class="sdesc">Use our room visualizer to select paper, size, frame finish, and mat — see it in your space before ordering.</div>
+    </div>
+    <div class="step">
+      <div class="sn">03</div>
+      <div class="sico">⬡</div>
+      <div class="stitle">Archival Production</div>
+      <div class="sdesc">Printed with 12-channel pigment inks on fine art paper. Quality-checked and framed with archival materials.</div>
+    </div>
+    <div class="step">
+      <div class="sn">04</div>
+      <div class="sico">◎</div>
+      <div class="stitle">White-Glove Delivery</div>
+      <div class="sdesc">Carefully packed, insured shipping across India. Arrives ready to hang with a care and installation guide.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━ ARTISTS ━━━ -->
+<section class="artists" id="artists">
+  <div class="sh reveal">
+    <div class="ey">Artist First</div>
+    <h2>Every artwork <em>pays</em><br>its creator.</h2>
+    <p>We believe in art that is artist-paid, not artist-exploited. Every commissioned piece compensates the creator fairly — and you know exactly who made what you're hanging.</p>
+  </div>
+  <div class="art-grid reveal">
+    <div class="artist-card">
+      <div class="artist-img">
+        <img src="https://images.unsplash.com/photo-1494790108755-2616b612b7c5?w=500&q=80" alt="Artist Meera"/>
+      </div>
+      <div class="artist-info">
+        <div class="aname">Meera Krishnan</div>
+        <div class="aspec">Watercolour · Indian Botanicals</div>
+        <div class="abio">Chennai-based artist working in traditional South Indian botanical illustration. Her pieces bring temple-garden motifs into contemporary Indian homes.</div>
+        <div class="apays">Artist paid ₹4,200 per commission</div>
+      </div>
+    </div>
+    <div class="artist-card">
+      <div class="artist-img">
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&q=80" alt="Artist Rahul"/>
+      </div>
+      <div class="artist-info">
+        <div class="aname">Rahul Varma</div>
+        <div class="aspec">Digital Art · Anime-Inspired</div>
+        <div class="abio">Mumbai-based digital illustrator specialising in cinematic scenes, atmospheric lighting, and original anime-aesthetic compositions. Licensed originals only.</div>
+        <div class="apays">Artist paid ₹5,800 per commission</div>
+      </div>
+    </div>
+    <div class="artist-card">
+      <div class="artist-img">
+        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=500&q=80" alt="Artist Priya"/>
+      </div>
+      <div class="artist-info">
+        <div class="aname">Priya Nataraj</div>
+        <div class="aspec">Oil on Canvas · Classical</div>
+        <div class="abio">Trained at the College of Fine Arts, Chennai. Priya creates large-format compositions rooted in Indian classical aesthetics and contemporary colour language.</div>
+        <div class="apays">Artist paid ₹7,500 per commission</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━ TESTIMONIALS ━━━ -->
+<section class="testi reveal">
+  <div class="sh">
+    <div class="ey">Collector Reviews</div>
+    <h2>What they <em>said</em></h2>
+  </div>
+  <div class="tgrid">
+    <div class="tc">
+      <div class="tstars">★★★★★</div>
+      <div class="tq">"I ordered a family portrait print for my parents' anniversary. The quality is extraordinary — you can see every detail in the photo. Nothing like anything else I've seen in India."</div>
+      <div class="tauth">Priya Krishnamurthy</div>
+      <div class="tloc">Chennai, Tamil Nadu</div>
+      <div class="ttype">Archival Family Edition</div>
+    </div>
+    <div class="tc">
+      <div class="tstars">★★★★★</div>
+      <div class="tq">"Finally an anime print that looks like actual fine art on the wall. The colours are vivid but refined — not garish. The frame is stunning. Worth every rupee."</div>
+      <div class="tauth">Arjun Mehta</div>
+      <div class="tloc">Mumbai, Maharashtra</div>
+      <div class="ttype">Anime Fine Art</div>
+    </div>
+    <div class="tc">
+      <div class="tstars">★★★★★</div>
+      <div class="tq">"The framing alone is worth the premium. I've had cheap art from other shops fall apart in two years. KAIGA's piece has been on my wall for eight months and still looks like the day it arrived."</div>
+      <div class="tauth">Kavitha Nair</div>
+      <div class="tloc">Bengaluru, Karnataka</div>
+      <div class="ttype">Collector Frame</div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━ FAQ ━━━ -->
+<section class="faq reveal">
+  <div class="sh" style="margin-bottom:2.5rem">
+    <div class="ey">Questions</div>
+    <h2>Everything you <em>need</em> to know</h2>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)"><span>Do you really guarantee 100-year longevity?</span><div class="faq-icon">+</div></div>
+    <div class="faq-a"><p>We use archival pigment inks and acid-free materials rated for 100+ years under proper display conditions — which means UV-protective framing, stable temperature, and reasonable humidity. We don't make a blanket guarantee because longevity depends on your specific display setup. We're transparent about what affects it and give you a complete care guide with every order.</p></div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)"><span>Are the anime prints licensed?</span><div class="faq-icon">+</div></div>
+    <div class="faq-a"><p>Yes. All anime prints in our collection are either commissioned original artworks (not fan art) or licensed through direct agreements with artists. We work exclusively with original creators — no ripped images, no unofficial reproductions. This protects you legally and ensures the artist is paid.</p></div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)"><span>What is a giclee print?</span><div class="faq-icon">+</div></div>
+    <div class="faq-a"><p>Giclee (zhee-clay) is a fine art printing method using 12+ channels of archival pigment inks sprayed at ultra-high resolution onto fine art paper or canvas. It produces colour accuracy and tonal range that standard photo printing cannot match — which is why museums and galleries use it for reproduction prints.</p></div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)"><span>How do I care for my print?</span><div class="faq-icon">+</div></div>
+    <div class="faq-a"><p>Display away from direct sunlight and high humidity. If framed with our UV glass, indirect bright light is fine. Dust lightly with a soft dry cloth. Do not expose to moisture. We send a printed care guide with every order and are always reachable via WhatsApp for advice.</p></div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)"><span>Do you ship across India?</span><div class="faq-icon">+</div></div>
+    <div class="faq-a"><p>Yes — we ship across India with insured, padded packaging designed for framed fine art. Delivery typically takes 7–12 working days. For custom commissions, allow 3–5 weeks for production. We offer WhatsApp updates at each stage.</p></div>
+  </div>
+</section>
+
+<!-- ━━━ WA CTA ━━━ -->
+<section class="wa" id="wa">
+  <div class="ey" style="font-size:.62rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:.8rem;display:block">Premium Concierge</div>
+  <h2>Not sure where to start?</h2>
+  <p>Talk to our art concierge on WhatsApp — sizing, framing advice, custom commissions, or just help choosing the right piece for your home.</p>
+  <a href="https://wa.me/919000000000" class="btn-wa">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    Chat on WhatsApp
+  </a>
+  <p class="wa-note">Usually replies within 1 hour · Mon–Sat, 10am–8pm IST</p>
+</section>
+
+<!-- ━━━ FOOTER ━━━ -->
+<footer>
+  <div class="foot-top">
+    <div class="fl">
+      <a href="#" class="logo">KAI<span>GA</span></a>
+      <p>Archival fine art prints for Indian homes. Museum-grade materials, artist-paid originals, and a buying experience worthy of the art itself.</p>
+      <div class="social">
+        <a href="#" class="soc">IG</a>
+        <a href="#" class="soc">FB</a>
+        <a href="#" class="soc">YT</a>
+        <a href="#" class="soc">WA</a>
+      </div>
+    </div>
+    <div class="fcol">
+      <h4>Collections</h4>
+      <ul>
+        <li><a href="#">Signature Collection</a></li>
+        <li><a href="#">Anime Fine Art</a></li>
+        <li><a href="#">Family Archival Editions</a></li>
+        <li><a href="#">Collector Frames</a></li>
+        <li><a href="#">Custom Commission</a></li>
+      </ul>
+    </div>
+    <div class="fcol">
+      <h4>Learn</h4>
+      <ul>
+        <li><a href="#">Why Archival?</a></li>
+        <li><a href="#">Paper & Ink Guide</a></li>
+        <li><a href="#">Framing Options</a></li>
+        <li><a href="#">Care Instructions</a></li>
+        <li><a href="#">Room Visualizer</a></li>
+      </ul>
+    </div>
+    <div class="fcol">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">WhatsApp Concierge</a></li>
+        <li><a href="#">Shipping & Returns</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Artist Programme</a></li>
+        <li><a href="#">About KAIGA</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2025 KAIGA — Archival Fine Art · Chennai, India</span>
+    <span>Designed for Indian homes that deserve better walls.</span>
+  </div>
+</footer>
+
+<script>
+// ── CURSOR ──
+const cur = document.getElementById('cur'), ring = document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function animRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing)})();
+document.querySelectorAll('a,button,.rt,.at,.fo,.mo,.sz,.coll-card,.ac').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';ring.style.width='60px';ring.style.height='60px'});
+  el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';ring.style.width='38px';ring.style.height='38px'});
+});
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',scrollY>60);
+});
+
+// ── SCROLL REVEAL ──
+const obs = new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// ── FAQ ──
+function toggleFaq(el){
+  const item=el.parentElement;
+  document.querySelectorAll('.faq-item.open').forEach(i=>{if(i!==item)i.classList.remove('open')});
+  item.classList.toggle('open');
+}
+
+// ── ROOM VISUALIZER ──
+const rooms = [
+  {bg:'linear-gradient(180deg,#d4c4a8 0%,#c8b898 46%,#7a6040 46%,#5a4028 100%)',overlay:'rgba(255,200,100,.08)',svgFloor:'#7a6040',name:'Warm'},
+  {bg:'linear-gradient(180deg,#e8e4dc 0%,#ddd8cc 48%,#4a4540 48%,#383530 100%)',overlay:'rgba(255,255,255,.05)',svgFloor:'#4a4540',name:'Nordic'},
+  {bg:'linear-gradient(180deg,#151e2a 0%,#1e2c3a 50%,#0a1018 50%,#060c14 100%)',overlay:'rgba(80,120,200,.08)',svgFloor:'#0a1018',name:'Dark'},
+  {bg:'linear-gradient(180deg,#e8d8b8 0%,#d8c8a0 46%,#b09060 46%,#907040 100%)',overlay:'rgba(255,180,60,.07)',svgFloor:'#b09060',name:'Boho'},
+];
+const arts = [
+  'https://images.unsplash.com/photo-1549490349-8643362247b5?w=500&q=85',
+  'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=500&q=85',
+  'https://images.unsplash.com/photo-1563804447971-6e113ab80713?w=500&q=85',
+  'https://images.unsplash.com/photo-1614850715649-1d0106293bd1?w=500&q=85',
+];
+const frames = ['#2c2218','#5a4535','#c8a87a','#e8e0d4','#b8945a','#555'];
+let state = {room:0,art:0,size:'A3',w:160,h:120,printPrice:3200,framePrice:800,frameName:'Ebony',mat:'#f0ede8'};
+
+function updatePrice(){
+  const total = state.printPrice + state.framePrice;
+  document.getElementById('priceEl').textContent = '₹'+total.toLocaleString('en-IN');
+}
+function setRoom(i){
+  state.room=i;
+  document.getElementById('vizStage').style.background=rooms[i].bg;
+  document.getElementById('roomOverlay').style.background=`radial-gradient(ellipse at 50% 0%,${rooms[i].overlay} 0%,transparent 60%)`;
+  document.querySelectorAll('.rt').forEach((el,j)=>el.classList.toggle('active',j===i));
+}
+function setArt(i,el){
+  state.art=i;
+  document.getElementById('frameImg').src=arts[i];
+  document.querySelectorAll('.at').forEach((e,j)=>e.classList.toggle('active',j===i));
+}
+function setSize(name,w,h,price,el){
+  state.size=name;state.w=w;state.h=h;state.printPrice=price;
+  const af=document.getElementById('artFrame');
+  af.style.width=w+'px';
+  document.getElementById('frameImg').style.width=(w-40)+'px';
+  document.getElementById('frameImg').style.height=(h-40)+'px';
+  document.querySelectorAll('.sz').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+  updatePrice();
+}
+function setFrame(col,name,price,el){
+  state.frameName=name;state.framePrice=price;
+  document.getElementById('frameOuter').style.background=col;
+  document.querySelectorAll('.fo').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+  updatePrice();
+}
+function setMat(col,el){
+  state.mat=col;
+  document.getElementById('frameMat').style.background=col;
+  document.querySelectorAll('.mo').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Initial render
+setRoom(0);
+updatePrice();
+document.getElementById('artFrame').style.width = state.w+'px';
+document.getElementById('frameImg').style.width = (state.w-40)+'px';
+document.getElementById('frameImg').style.height = (state.h-40)+'px';
+</script>
+</body>
+</html>
